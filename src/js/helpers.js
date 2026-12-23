@@ -1721,6 +1721,26 @@ function generateChatId() {
     return 'chat_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
 }
 
+// A site address read from a saved chat, or null unless it is an http(s)
+// address on puter.site or puter.host, the only ones Builder saves.
+function savedSiteUrl(url) {
+    if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
+    try {
+        return /\.puter\.(site|host)$/.test(new URL(url).hostname) ? url : null;
+    } catch (e) { return null; }
+}
+
+// The data: URL of an image saved in a chat, or null when it isn't an image.
+function savedImageUrl(source) {
+    if (typeof source?.data !== 'string' || !/^image\/[a-z0-9.+-]+$/i.test(source.media_type)) return null;
+    return `data:${source.media_type};base64,${source.data}`;
+}
+
+// An attached image in a message bubble.
+function messageImageHTML(src, name) {
+    return `<img src="${htmlEscape(src)}" alt="${htmlEscape(name || 'Attached image')}" class="message-image">`;
+}
+
 function generateChatTitle(history) {
     // Find the first user message to use as title
     for (let i = 1; i < history.length; i++) {

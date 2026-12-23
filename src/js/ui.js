@@ -1377,6 +1377,8 @@ window.flushPreviewRefresh = flushPreviewRefresh;
  */
 window.showAppPreview = function(url, opts) {
     opts = opts || {};
+    url = savedSiteUrl(url);
+    if (!url) return;
     let $pane = $('.preview-pane');
     if (!$pane.length) {
         $pane = $(`
@@ -6251,7 +6253,7 @@ async function showChatProperties(chatId) {
 
     const title = listEntry.title || saved.title || 'Untitled project';
     const publishedUrl = (chatId === currentChatId ? window.currentPublishedUrl : null)
-        || listEntry.publishedUrl || saved.publishedUrl || '';
+        || savedSiteUrl(listEntry.publishedUrl) || savedSiteUrl(saved.publishedUrl) || '';
     const created = listEntry.timestamp || saved.timestamp || '';
     const modified = listEntry.lastModified || saved.lastModified || created || '';
     const userMessages = countUserMessages(history);

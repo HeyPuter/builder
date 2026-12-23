@@ -1368,6 +1368,8 @@ async function loadChat(chatId, { urlMode = 'push', preloaded = null } = {}) {
             return true;
         };
         if (superseded()) return chat;
+        chat.previewUrl = savedSiteUrl(chat.previewUrl);
+        chat.publishedUrl = savedSiteUrl(chat.publishedUrl);
         // This load's own view of the history; the global below is reassigned
         // by any later load, so the render loop must not read it back.
         const history = chat.history;
@@ -1515,8 +1517,10 @@ async function loadChat(chatId, { urlMode = 'push', preloaded = null } = {}) {
                         if (item.type === 'text') {
                             textContent = item.text;
                         } else if (item.type === 'image' && item.source?.type === 'base64') {
-                            const dataURL = `data:${item.source.media_type};base64,${item.source.data}`;
-                            imageContent += `<img src="${dataURL}" alt="${htmlEscape(item._name || 'Attached image')}" class="message-image">`;
+                            const dataURL = savedImageUrl(item.source);
+                            imageContent += dataURL
+                                ? messageImageHTML(dataURL, item._name)
+                                : fileCardHTML(item._name || 'Image', { badge: 'Image' });
                         } else if (item.type === 'document' && item.source?.type === 'text' && item._pasted) {
                             imageContent += pastedCardHTML(item.source.data || '', item._name || 'Pasted text', { index: pasteIndex++ });
                         } else if (item.type === 'document' && (item.source?.type === 'base64' || item.source?.type === 'text')) {
@@ -1526,12 +1530,12 @@ async function loadChat(chatId, { urlMode = 'push', preloaded = null } = {}) {
                             // lightweight thumbnail; fall back to reading the saved
                             // file (older chats saved before thumbnails existed).
                             if (item.thumb) {
-                                imageContent += `<img src="${item.thumb}" alt="${htmlEscape(item._name || 'Attached image')}" class="message-image">`;
+                                imageContent += messageImageHTML(item.thumb, item._name);
                             } else {
                                 try {
                                     const readURL = await readURLFor(item.path);
                                     if (superseded()) return chat;
-                                    imageContent += `<img src="${readURL}" alt="${htmlEscape(item._name || 'Attached image')}" class="message-image">`;
+                                    imageContent += messageImageHTML(readURL, item._name);
                                 } catch (error) {
                                     imageContent += fileCardHTML(item._name || 'Image', { badge: 'Image' });
                                 }
@@ -1545,7 +1549,7 @@ async function loadChat(chatId, { urlMode = 'push', preloaded = null } = {}) {
                             try {
                                 const readURL = await readURLFor(item.puter_path);
                                 if (superseded()) return chat;
-                                imageContent += `<img src="${readURL}" alt="Attached image" class="message-image">`;
+                                imageContent += messageImageHTML(readURL);
                             } catch (error) {
                                 imageContent += fileCardHTML('Image', { badge: 'Image' });
                             }
@@ -5859,7 +5863,7 @@ async function sendChatMessage(userInput = null, skipAddToHistory = false, opts 
                     const isImage = (a.type || '').startsWith('image/');
                     if (!isImage) return fileCardHTML(a.relPath || a.name);
                     const src = thumbs[i] || a.blobURL;
-                    return `<img src="${src}" alt="${htmlEscape(a.name)}" class="message-image">`;
+                    return messageImageHTML(src, a.name);
                 }));
                 imageHTML = '<div class="attached-images">' + parts.join('') + '</div>';
             }

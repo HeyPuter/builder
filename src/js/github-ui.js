@@ -38,7 +38,11 @@
     function chatId() { return typeof currentChatId !== 'undefined' ? currentChatId : null; }
     function subscribed() { return !!(window.Branding && window.Branding.isSubscribed(window.user)); }
     function repoLabel(link) { return link && link.repo ? `${link.repo.owner}/${link.repo.name}` : ''; }
-    function repoUrl(link) { return link && link.repo ? (link.repo.htmlUrl || `https://github.com/${link.repo.owner}/${link.repo.name}`) : '#'; }
+    function repoUrl(link) {
+        if (!link || !link.repo) return '#';
+        const saved = link.repo.htmlUrl;
+        return /^https:\/\/github\.com\//i.test(saved) ? saved : `https://github.com/${link.repo.owner}/${link.repo.name}`;
+    }
     function p(text) { return `<p class="publish-blurb">${text}</p>`; }
     function heading(text) { return `<div class="gh-heading">${text}</div>`; }
     function button(cls, text, attrs, primary) {
