@@ -498,6 +498,8 @@
     // in the conversation, and restorePublishDock picks the newest.
     function renderPublishCard({ address = '', offer = '', publishedUrl = '', kind = '', dock = false } = {}) {
         bindCardEvents();
+        // Read from the saved chat, and shown as a link.
+        if (!/^https?:\/\//i.test(publishedUrl)) publishedUrl = '';
         // A newer card replaces the one waiting in the dock, which goes back
         // to its place.
         const $prev = $('.chat-dock .publish-card');
